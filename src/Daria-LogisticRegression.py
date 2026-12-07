@@ -22,7 +22,7 @@ preprocessor = ColumnTransformer([
     ('cat', OneHotEncoder(handle_unknown='ignore'), cat_features)
 ])
 
-# 3. Разбиение
+# 3. Разбиение 60:20:20
 X_temp, X_test, y_temp, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 X_train, X_val, y_train, y_val = train_test_split(X_temp, y_temp, test_size=0.25, random_state=42, stratify=y_temp)
 
@@ -33,27 +33,20 @@ pipeline = Pipeline([
 ])
 pipeline.fit(X_train, y_train)
 
-# 5. Подбор порога на валидации
+# 5. Оценка на Validation с лучшим порогом 0.6
 y_val_proba = pipeline.predict_proba(X_val)[:, 1]
-best_f1 = 0
-best_threshold = 0.5
+y_val_pred = (y_val_proba >= 0.6).astype(int)
 
-print("=== ПОДБОР ПОРОГА НА ВАЛИДАЦИИ ===")
-for threshold in [0.3, 0.4, 0.5, 0.6, 0.7]:
-    y_val_pred = (y_val_proba >= threshold).astype(int)
-    f1 = f1_score(y_val, y_val_pred)
-    print(f"Порог {threshold:.1f}: F1 = {f1:.4f}")
-    if f1 > best_f1:
-        best_f1 = f1
-        best_threshold = threshold
+print("=== ДАРЬЯ: Logistic Regression (Validation, порог=0.6) ===")
+print(f"Recall: {recall_score(y_val, y_val_pred):.4f}")
+print(f"Precision: {precision_score(y_val, y_val_pred):.4f}")
+print(f"F1-score: {f1_score(y_val, y_val_pred):.4f}")
 
-print(f"\nЛучший порог: {best_threshold} (F1 = {best_f1:.4f})")
-
-# 6. Финальная оценка на тесте с лучшим порогом
+# 6. Оценка на Test с порогом 0.6
 y_test_proba = pipeline.predict_proba(X_test)[:, 1]
-y_test_pred = (y_test_proba >= best_threshold).astype(int)
+y_test_pred = (y_test_proba >= 0.6).astype(int)
 
-print(f"\n=== ДАРЬЯ: Logistic Regression (Test, порог={best_threshold}) ===")
+print("\n=== ДАРЬЯ: Logistic Regression (Test, порог=0.6) ===")
 print(f"Recall: {recall_score(y_test, y_test_pred):.4f}")
 print(f"Precision: {precision_score(y_test, y_test_pred):.4f}")
 print(f"F1-score: {f1_score(y_test, y_test_pred):.4f}")
