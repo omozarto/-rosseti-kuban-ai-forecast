@@ -13,6 +13,7 @@ from sklearn.svm import SVC
 from sklearn.dummy import DummyClassifier
 from sklearn.metrics import f1_score, recall_score, precision_score, roc_auc_score, average_precision_score
 
+# Загрузка и разбиение
 df = pd.read_csv('../data/ai4i2020.csv')
 X = df.drop('Machine failure', axis=1)
 y = df['Machine failure']
@@ -26,8 +27,8 @@ preprocessor = ColumnTransformer([
     ('cat', OneHotEncoder(handle_unknown='ignore'), cat_features)
 ])
 
-# Модели, где нужен кастомный порог (для Дарьи)
-custom_thresholds = {'Logistic Regression (Дарья)': 0.3}
+# Порог для Дарьи (0.6)
+custom_thresholds = {'Logistic Regression (Дарья)': 0.6}
 
 models = {
     'Dummy (stratified)': DummyClassifier(strategy='stratified', random_state=42),
@@ -46,10 +47,8 @@ print("-" * 105)
 for name, model in models.items():
     pipeline = Pipeline([('preprocessor', preprocessor), ('classifier', model)])
     pipeline.fit(X_train, y_train)
-    
     y_proba = pipeline.predict_proba(X_test)[:, 1]
     
-    # Если для модели задан кастомный порог — используем его
     if name in custom_thresholds:
         threshold = custom_thresholds[name]
         y_pred = (y_proba >= threshold).astype(int)
