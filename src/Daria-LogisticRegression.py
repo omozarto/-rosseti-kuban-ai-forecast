@@ -5,7 +5,7 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, f1_score, recall_score, precision_score, roc_auc_score
+from sklearn.metrics import classification_report, f1_score, recall_score, precision_score
 
 # 1. Загрузка
 df = pd.read_csv('../data/ai4i2020.csv')
@@ -33,14 +33,13 @@ pipeline = Pipeline([
 ])
 pipeline.fit(X_train, y_train)
 
-# 5. Оценка на валидации с ПОДБОРОМ ПОРОГА
+# 5. Подбор порога на валидации
 y_val_proba = pipeline.predict_proba(X_val)[:, 1]
-
 best_f1 = 0
 best_threshold = 0.5
 
 print("=== ПОДБОР ПОРОГА НА ВАЛИДАЦИИ ===")
-for threshold in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]:
+for threshold in [0.3, 0.4, 0.5, 0.6, 0.7]:
     y_val_pred = (y_val_proba >= threshold).astype(int)
     f1 = f1_score(y_val, y_val_pred)
     print(f"Порог {threshold:.1f}: F1 = {f1:.4f}")
@@ -58,5 +57,4 @@ print(f"\n=== ДАРЬЯ: Logistic Regression (Test, порог={best_threshold}
 print(f"Recall: {recall_score(y_test, y_test_pred):.4f}")
 print(f"Precision: {precision_score(y_test, y_test_pred):.4f}")
 print(f"F1-score: {f1_score(y_test, y_test_pred):.4f}")
-print(f"ROC-AUC: {roc_auc_score(y_test, y_test_proba):.4f}")
 print(classification_report(y_test, y_test_pred))
